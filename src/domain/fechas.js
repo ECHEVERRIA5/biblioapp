@@ -1,15 +1,29 @@
-// Funciones de fechas. Las fechas son texto 'AAAA-MM-DD'.
-const MS_DIA = 24 * 60 * 60 * 1000
+const MS_DIA = 86_400_000
+
+function aUTC(iso) {
+  const [a, m, d] = iso.split('-').map(Number)
+  return new Date(Date.UTC(a, m - 1, d))
+}
+
 export function hoyISO() {
-  return new Date().toISOString().slice(0, 10)
+  const d = new Date()
+  const a = d.getFullYear()
+  const m = String(d.getMonth() + 1).padStart(2, '0')
+  const dia = String(d.getDate()).padStart(2, '0')
+  return `${a}-${m}-${dia}`
 }
-export function diasEntre(desde, hasta) {
-  return Math.round((Date.parse(hasta) - Date.parse(desde)) / MS_DIA)
+
+export function diasEntre(desdeISO, hastaISO) {
+  return Math.round((aUTC(hastaISO) - aUTC(desdeISO)) / MS_DIA)
 }
-export function sumarDias(fecha, n) {
-  return new Date(Date.parse(fecha) + n * MS_DIA).toISOString().slice(0, 10)
+
+export function sumarDias(iso, dias) {
+  const f = aUTC(iso)
+  f.setUTCDate(f.getUTCDate() + dias)
+  return f.toISOString().slice(0, 10)
 }
-export function formatoFecha(fecha) {
-  const [a, m, d] = fecha.split('-')
+
+export function formatoFecha(iso) {
+  const [a, m, d] = iso.split('-')
   return `${d}/${m}/${a}`
 }
